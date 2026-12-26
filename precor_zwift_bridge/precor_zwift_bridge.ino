@@ -287,7 +287,9 @@ void applyTarget() {
   targetLevel = want;
   if (want == lastSentLevel && want == consoleLevel) return;
   if (millis() - lastGearMs < GEAR_MIN_INTERVAL) return;
-  uint8_t cmd[] = {0x29, 0x01, (uint8_t)want};
+  // SETGEAR suivi de GETGEAR dans la même trame : c'est la forme qui a fonctionné avec la sonde
+  // (la console ne répond pas toujours à une trame qui ne contient qu'une commande de réglage).
+  uint8_t cmd[] = {0x29, 0x01, (uint8_t)want, 0xA9};
   uint8_t r[32];
   int n = csafeExchange(cmd, sizeof(cmd), r, sizeof(r));
   lastGearMs = millis();
